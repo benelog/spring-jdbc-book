@@ -71,7 +71,7 @@ include::{examples}/ch04-transaction-aop/src/main/java/flashcard/aop/DeckReposit
 include::{examples}/ch04-transaction-aop/src/main/java/flashcard/aop/DeckService.java[tag=import-deck]
 ----
 
-본문은 비즈니스 로직뿐이다.
+본문에는 비즈니스 로직만 남았다.
 메서드가 정상적으로 끝나면 커밋, unchecked 예외가 빠져나가면 롤백이라는 규칙은 3장과 같다.
 카드를 2장의 ``batchUpdate`` 대신 반복문에서 한 장씩 저장한 것은 트랜잭션 경계에만 집중하려고 단순화했기 때문이다.
 배치 저장은 10장에서 다시 다룬다.
@@ -224,7 +224,7 @@ include::{examples}/ch04-transaction-aop/src/test/java/flashcard/aop/DeckImportS
 
 2장과 3장의 테스트는 저장소와 서비스를 ``new``로 직접 만들었다.
 이 장에서는 그럴 수 없다.
-트랜잭션을 시작하고 끝내는 것은 `DeckService` 원본이 아니라 컨테이너가 만들어 씌운 프록시이고, 그 프록시는 컨테이너 안에만 있다.
+트랜잭션을 시작하고 끝내는 일은 컨테이너가 ``DeckService``를 감싸 만든 프록시가 맡고, 그 프록시는 컨테이너 안에만 있다.
 검증할 대상이 컨테이너 안에 있으니 테스트도 컨테이너(ApplicationContext)를 띄워야 한다.
 그 도구가 ``spring-test``의 ``@SpringJUnitConfig``다.
 테스트 전용 설정 클래스에서 내장 DB를 ``DataSource`` 빈으로 등록하고, 운영 설정(`AppConfig`)을 ``@Import``로 가져온다.
@@ -279,7 +279,7 @@ Spring 테스트 프레임워크는 이 비용을 **컨텍스트 캐싱**으로 
 include::{examples}/ch04-transaction-aop/src/test/java/flashcard/aop/DeckServiceTest.java[tag=cleanup]
 ----
 
-테스트 대상이 하필 **트랜잭션 그 자체**이기 때문이다.
+이 장의 테스트가 검증하려는 대상이 **트랜잭션의 커밋과 롤백**이기 때문이다.
 테스트가 트랜잭션을 먼저 열어 두면, `REQUIRED` 전파의 `@Transactional` 메서드는 새 트랜잭션을 만드는 대신 테스트의 트랜잭션에 참여한다.
 그러면 "checked 예외인데 커밋되었다"를 증명할 실제 커밋이 일어나지 않고, 롤백 여부도 테스트 트랜잭션의 롤백과 구별할 수 없다.
 그래서 커밋과 롤백을 검증하는 테스트는 테스트 메서드에 트랜잭션을 걸지 않고 실행해야 한다.

@@ -105,7 +105,6 @@ include::{examples}/ch07-jdbc-plus/src/main/java/flashcard/plus/repository/CardR
 include::{examples}/ch07-jdbc-plus/src/main/java/flashcard/plus/repository/CardRepositoryCustom.java[tag=class]
 ----
 
-커스텀 메서드의 목록이 그대로 요구사항의 목록이다.
 오늘 복습 큐(`findDue`), 추천 복습 두 종류(`findOftenWrong`, `findStale`), 스마트 덱의 나머지 조건(`findRecent`, `findByTagName`)이 메서드 하나씩에 대응한다.
 
 *(2) SQL 클래스*: ``SqlGeneratorSupport``를 상속하면 `sql` 객체로 엔티티 기반 SQL 조각을 생성할 수 있다.
@@ -176,7 +175,7 @@ SQL이 한 줄인 조회는 표준 ``@Query``로, SQL이 여러 줄이거나 엔
 
 === 학습 흐름: 세션, 판정, 재도전 라운드
 
-학습 세션(카드 순서, 현재 위치, 틀린 카드, 라운드)은 학습이 끝나면 버려도 되는 상태라 DB가 아니라 HTTP 세션에 담는다.
+학습 세션(카드 순서, 현재 위치, 틀린 카드, 라운드)은 학습이 끝나면 버려도 되는 상태라 DB 대신 HTTP 세션에 담는다.
 
 [source,java,indent=0]
 ----
@@ -196,7 +195,7 @@ include::{examples}/ch07-jdbc-plus/src/main/java/flashcard/plus/service/StudySer
 차이는 그 판별이 통하지 않는 경우에 드러난다.
 ``save``는 id가 있으면 기존 행으로 보고 UPDATE를 실행한다.
 그래서 다른 시스템에서 받은 id를 그대로 쓰는 경우처럼 id를 미리 정해 넣는 새 엔티티는 ``save``로 저장할 수 없다.
-`insert`/``update``가 나뉘어 있으면 새 행인지 아닌지를 프레임워크 규칙이 아니라 코드가 정한다.
+`insert`/``update``가 나뉘어 있으면 새 행인지 아닌지를 호출하는 코드가 메서드 선택으로 정한다.
 실행되는 SQL도 메서드 이름 그대로라 읽는 사람이 추측할 것이 없다.
 
 요구사항의 규칙(재도전 라운드는 일정에 반영하지 않는다)이 지켜지는지는 테스트로 검증한다.
@@ -222,7 +221,7 @@ include::{examples}/ch07-jdbc-plus/src/main/java/flashcard/plus/service/SmartDec
 ----
 
 홈 화면의 "추천 복습" 타일 두 개는 이 중 자주 틀린 카드(3회 이상 시도, 오답률 40% 이상)와 오래 안 본 카드(7일 초과)를 미리 만들어 둔 것이다.
-날짜 기준값은 SQL의 ``now()``가 아니라 서비스에서 계산해 파라미터로 넘긴다.
+날짜 기준값은 SQL의 ``now()``를 쓰지 않고 서비스에서 계산해 파라미터로 넘긴다.
 그러면 리포지토리 테스트에서 기준 시각을 원하는 값으로 정해, 실행할 때마다 같은 결과가 나오게(결정적으로) 검증할 수 있다.
 한 요청 안의 여러 쿼리가 같은 기준 시각을 쓰는 것도 보장된다.
 서비스 자체는 아직 ``LocalDateTime.now()``를 직접 부르므로, 서비스 테스트까지 결정적으로 만들려면 ``Clock``을 주입해야 한다.
@@ -286,7 +285,7 @@ include::{examples}/ch07-jdbc-plus/src/test/java/flashcard/plus/web/FlashcardPlu
 
 === 정리
 
-Spring JDBC Plus는 새로운 패러다임이 아니라 코드를 어디에 둘지 다시 정리한 라이브러리다.
+Spring JDBC Plus는 Spring Data JDBC의 방식을 그대로 두고, 코드를 어디에 둘지를 다시 정리한 라이브러리다.
 SQL은 SQL 클래스에, 실행 코드는 리포지토리 구현에 두고, 표준 CRUD는 인터페이스 상속으로 얻는다.
 그 결과 커스텀 SQL이 많은 실무형 앱에서도 코드마다 둘 곳이 정해진다.
 
