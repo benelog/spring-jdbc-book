@@ -249,7 +249,7 @@ include::{examples}/ch06-data-jdbc/src/test/java/flashcard/datajdbc/DeckReposito
 === 정리
 
 기본 CRUD는 인터페이스 선언으로 얻고, 복잡한 조회는 여전히 SQL로 쓴다.
-Spring Data JDBC는 2장에서 익힌 Spring JDBC 위에서 SQL을 실행하는 기술이라, 아래 레이어의 지식이 그대로 통한다.
+Spring Data JDBC는 2장에서 익힌 Spring JDBC로 SQL을 실행하므로, ``@Query``의 이름 있는 파라미터처럼 앞 장에서 배운 내용이 그대로 쓰인다.
 
 다만 실무 규모의 앱을 만들다 보면 아쉬움이 생긴다.
 ``@Query``에 적는 SQL이 늘어날수록 칼럼 목록 나열이 반복된다.
